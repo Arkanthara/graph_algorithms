@@ -1,0 +1,168 @@
+# Definitions
+
+### Undirected graph
+
+G=(V (vertices/nodes), E (edges/links))
+
+n: # vertices
+m: # edges
+
+Ex:
+- V = {a, b, c, d}
+- E = {{a, b}, {b, c}, {a, c}, {c, d}}
+
+Kind of graph:
+- loop
+- multiple edges (multiple edges from a node to another)
+- simple edge
+
+Degree of a vertex v: # of edges incident to v
+
+d(v) = |{e \in E | v \in e}| (size of the set of edges {u, w} such that w = v)
+
+neighbors of v: vertices sharing an edge with v.
+
+e = {u, v}. u and v are the endpoints of e.
+
+(for simple graphs)
+
+Walk:
+
+Walk from u to v: sequence of vertices u = u_1, u_2, ..., u_k = v and \forall i < k, {u_i, u_{i + 1}} \in E
+
+Ex:
+- (a, b, c, d)
+- (a, b, c, a, b, c, d)
+
+Path:
+
+intermediate vertices are unique (a path is a walk !) 
+
+Cycle:
+
+path from a vertex to itself.
+
+
+A graph is connected: \exists path between all pairs of vertices.
+
+If not, the graph have several connected components
+
+A graph is complete (not the same than fully connected ? Don't use this term !): \exists edge between all pairs of vertices.
+
+Length of a path/walk/cycle: #edges used
+
+Distance between u and v: length of the shortest path between u and v.
+
+Diameter of G: maximum distance between two nodes of G.
+(the diameter is infinite if the graph is not connected !)
+
+### Directed graphs (digraph)
+
+G = (V, A (arcs or directed edges))
+
+Ex:
+- V = {a, b, c, d}
+- A = {(b, a), (b, c), (c, b), (a, c), (c, d)}
+
+in-degree: #incoming arcs
+out-degree: #outgoing arcs
+
+in-neighbors (number of neighbors that can reach the node)(=predecessors)/out-neighbors (number of neighbors that we can reach from a node)(=successors)
+
+path must respect direction ! (same for walk/cycles)
+
+reachability is non-symetric (u reaches v doesn't implies v reaches u)
+
+strong connectivity: \exists path from all to all
+
+weak connectivity: same if we ignore direction/orientation
+
+Ex: the previous graph is weakly connected but not strongly connected.
+
+There is no overlaps between strong components !
+
+### Data structure (how to represents graphs in memory)
+
+adjacent matrix:
+
+We can represent the first graph by a matrix (undirected graph):
+
+  a b c d
+a 0 1 1 0
+b 1 0 1 0
+c 1 1 0 1
+d 0 0 1 0
+
+(this is symetric !)
+
+And the second (directed graph)
+
+  a b c d
+a 0 0 1 0
+b 1 0 1 0
+c 0 1 0 1
+d 0 0 0 0
+
+(this is not symetric !)
+
+Adjacency list (for undirected graph)(list of neighbors for each node):
+
+a [b, c]
+b [a, c]
+c [a, b, d]
+d [c]
+
+(for directed graph)
+
+a [c]
+b [a, c]
+c [b, d]
+d 
+
+The adjacent matrix is time efficient... We have a direct access which is bad for space complexity
+This is also good for algebra (example: M^k gives a lot of informations, EVD with spectral graph theory etc...)
+
+the adjacent list is space efficient because we store only what we need, but it's less time efficient because we need to check in lists (it's not direct answer !)
+
+### Famous classes of graphs
+
+- trees: connected graph without cycles (draw example using graphviz)
+- forest: graph without cycles (draw example using graphviz)
+- regular: all the degrees are the same (draw example using graphviz)
+- complete: (all complete graphs are regular) (draw example of K_5)
+- bipartite: we can partition v into v_1, v_2 such that no edge within v_1 and no edge within v_2 (draw example using graphviz)
+- planar: can be drawn without crossing edges (draw example using graphviz... K_4)
+- DAG (directed acyclic graph): there is no (directed) cycle (draw example using graphviz)
+
+#### Handshaking lemma
+
+lem: \sum_{v \in V} d(v) is even
+
+proof: every edge is counted twice in this sum.
+
+#### Footkicking lemma
+
+lem: \sum_{v \in V}d^-(v) = \sum_{v \in V}d^+(v)
+
+(in-degree: d^- and out-degree: d^+)
+
+proof: every arc that goes out from somewhere goes in somewhere.
+
+#### Degree
+
+lem: In any graph, at least two vertices have the same degree.
+
+proof: we need to pick all chices between 0 and n-1.
+Contradiction: we must have a vertex of degree 0 (connected to none) and a vertex of degree n - 1 (connected to all) that must coexist, which is not possible !
+
+####
+
+lem: all trees are bipartite.
+
+proof: we build an algorithm
+
+we pick a node from the graph and put it in V_1.
+
+we take all neighbors and put them in V_2.
+
+we take all neighbors of the neighbors and we put them in V_1 etc etc....
