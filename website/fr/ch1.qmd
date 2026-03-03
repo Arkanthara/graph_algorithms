@@ -1,0 +1,296 @@
+# Graph Algorithms - Lesson 1: Basics of Graph Theory
+
+**Teacher:** Arnaud Casteigts  
+**Assistant:** Himika Das  
+
+**Mots-clés :** graphes non orientés, graphes orientés, chemins, connectivité, composantes connexes, matrice d'adjacence, listes d'adjacence, graphes réguliers, graphes bipartis, graphes planaires.
+
+---
+
+## Introduction
+
+Un graphe est un objet mathématique qui modélise des relations binaires entre des entités.  
+Il est constitué de **sommets** (ou nœuds) et d’**arêtes** (ou liens) qui relient certains couples de sommets.  
+Selon que les relations sont symétriques ou non, on distingue les graphes non orientés et les graphes orientés.
+
+---
+
+## Graphes non orientés
+
+### Définition formelle
+
+Un **graphe non orienté** $G = (V,E)$ (ou simplement graphe) est défini par :
+
+- un ensemble $V$ de **sommets** (vertices),
+- un ensemble $E$ d’**arêtes** (edges), chaque arête étant une paire **non ordonnée** de sommets distincts.
+
+On note $n = |V|$ et $m = |E|$.  
+Un graphe est dit **simple** s’il ne comporte ni **boucle** (arête reliant un sommet à lui-même) ni **arêtes multiples** (plusieurs arêtes entre la même paire de sommets).  
+Sauf mention contraire, nous ne considérerons que des graphes simples.
+
+**Exemple :** Soit $G_1$ avec $V = \{a,b,c,d\}$ et $E = \{\{a,b\},\{b,c\},\{a,c\},\{c,d\}\}$.  
+On a $n = 4$, $m = 4$.
+
+Voici une représentation de $G_1$ :
+
+```{.cetz}
+import cetz.graph
+
+draw(graph(
+  (a,b), (b,c), (a,c), (c,d)
+))
+```
+
+*Figure 1 : Le graphe $G_1$.*
+
+---
+
+### Terminologie de base
+
+- **Degré** d’un sommet $u$, noté $d(u)$ : nombre d’arêtes incidentes à $u$.
+  $$d(u) = |\{e \in E \mid u \in e\}|$$
+  Dans $G_1$ : $d(a)=2,\; d(b)=2,\; d(c)=3,\; d(d)=1$.
+
+- **Voisins** d’un sommet $u$ : ensemble des sommets reliés à $u$ par une arête.  
+  Pour un graphe simple, le nombre de voisins est égal au degré.
+
+- **Extrémités** d’une arête $e = \{u,v\}$ : les sommets $u$ et $v$.
+
+---
+
+### Marches, chemins et cycles
+
+- **Marche** (walk) de $u$ à $v$ : séquence de sommets $u = u_1, u_2, \ldots, u_k = v$ telle que pour tout $i < k$, $\{u_i, u_{i+1}\} \in E$.  
+  *Exemple dans $G_1$ : $(a,b,c,d)$ ou $(a,c,b,a,c,d)$.*
+
+- **Chemin** (path) : marche ne répétant **aucun sommet intermédiaire** (tous les sommets sont distincts).  
+  *Exemple : $(a,c,d)$ est un chemin de $a$ à $d$.*
+
+- **Cycle** : chemin fermé dont les seuls sommets répétés sont le premier et le dernier, de longueur au moins $3$ (pour un graphe simple).  
+  *Exemple : $(a,b,c,a)$ est un cycle de longueur $3$.*
+
+- **Longueur** d’une marche, d’un chemin ou d’un cycle : nombre d’arêtes utilisées.
+
+---
+
+### Connectivité
+
+- **Graphe connexe** : pour toute paire de sommets $(u,v)$, il existe un chemin de $u$ à $v$.  
+  $G_1$ est connexe.
+
+- **Composante connexe** : classe d’équivalence de la relation « il existe un chemin entre deux sommets ».  
+  Un graphe non connexe se partitionne en composantes connexes.
+
+- **Graphe complet** : pour toute paire de sommets distincts $\{u,v\}$, l’arête $\{u,v\}$ existe.  
+  Ne pas confondre avec connexe : un graphe complet est nécessairement connexe, mais la réciproque est fausse.
+
+---
+
+### Distance et diamètre
+
+- **Distance** entre deux sommets $u$ et $v$ : longueur du **plus court chemin** entre $u$ et $v$.  
+  Si aucun chemin n’existe, la distance est infinie.
+
+- **Diamètre** d’un graphe : plus grande distance parmi toutes les paires de sommets.  
+  Dans $G_1$, la distance entre $a$ et $d$ est $2$ (via $a-c-d$ ou $a-b-c-d$), de même entre $b$ et $d$ ; donc le diamètre de $G_1$ est $2$.
+
+---
+
+## Graphes orientés
+
+### Définition
+
+Un **graphe orienté** (ou **digraphe**) $G = (V,A)$ est constitué :
+
+- d’un ensemble $V$ de sommets,
+- d’un ensemble $A$ d’**arcs** (arcs), chaque arc étant une paire **ordonnée** de sommets $(u,v)$ représentant une liaison de $u$ vers $v$.
+
+**Exemple :** $G_2$ avec $V = \{a,b,c,d\}$ et $A = \{(b,a), (a,c), (b,c), (c,b), (c,d)\}$.
+
+Représentation de $G_2$ :
+
+```{.cetz}
+import cetz.graph
+
+draw(graph(
+  (b)-->(a),
+  (a)-->(c),
+  (b)-->(c),
+  (c)-->(b),
+  (c)-->(d)
+))
+```
+
+*Figure 2 : Le graphe orienté $G_2$.*
+
+---
+
+### Degrés entrants et sortants
+
+- **Degré entrant** de $u$, noté $d^-(u)$ : nombre d’arcs ayant $u$ pour cible.
+  $$d^-(u) = |\{(v,u) \in A\}|$$
+
+- **Degré sortant** de $u$, noté $d^+(u)$ : nombre d’arcs ayant $u$ pour source.
+  $$d^+(u) = |\{(u,v) \in A\}|$$
+
+Dans $G_2$ : $d^-(b)=1$ (arc $(c,b)$), $d^+(b)=2$ (arcs $(b,a)$ et $(b,c)$).
+
+- **Prédécesseurs** : voisins entrants. **Successeurs** : voisins sortants.
+
+---
+
+### Chemins orientés et connectivité
+
+- **Chemin orienté** de $u$ à $v$ : séquence $u = u_1, u_2, \ldots, u_k = v$ avec $(u_i, u_{i+1}) \in A$ pour tout $i$.  
+  La direction est impérative.
+
+- **Accessibilité** : dans un digraphe, la relation « il existe un chemin de $u$ à $v$ » n’est pas symétrique.  
+  Dans $G_2$, il existe un chemin de $a$ à $d$ ($a \to c \to d$), mais pas de $d$ à $a$.
+
+- **Fortement connexe** : pour toute paire $(u,v)$, il existe un chemin de $u$ à $v$ **et** un chemin de $v$ à $u$.
+
+- **Faiblement connexe** : le graphe sous-jacent non orienté (en ignorant les directions) est connexe.  
+  $G_2$ est faiblement connexe mais pas fortement connexe.
+
+---
+
+## Représentations des graphes
+
+### Matrice d’adjacence
+
+La **matrice d’adjacence** d’un graphe (orienté ou non) à $n$ sommets est une matrice $M$ de taille $n \times n$ telle que :
+
+- $M_{ij} = 1$ s’il existe une arête (ou un arc) entre $i$ et $j$ (l’ordre est respecté pour les graphes orientés),
+- $M_{ij} = 0$ sinon.
+
+Pour $G_1$ (ordre $a,b,c,d$) :
+
+$$
+M = \begin{pmatrix}
+0 & 1 & 1 & 0 \\
+1 & 0 & 1 & 0 \\
+1 & 1 & 0 & 1 \\
+0 & 0 & 1 & 0
+\end{pmatrix}
+$$
+
+**Propriétés :**
+
+- Accès direct en $O(1)$ pour savoir si deux sommets sont adjacents.
+- Occupation mémoire $O(n^2)$, inefficace pour les graphes **creux** (peu d’arêtes).
+- Utile pour des calculs algébriques : par exemple, $M^k$ donne le nombre de marches de longueur $k$ entre les sommets.
+
+---
+
+### Listes d’adjacence
+
+Pour chaque sommet $u$, on stocke la liste de ses voisins (sortants pour un digraphe).  
+Pour $G_1$ :
+
+- $a : [b, c]$
+- $b : [a, c]$
+- $c : [a, b, d]$
+- $d : [c]$
+
+**Propriétés :**
+
+- Mémoire $O(n+m)$, adaptée aux graphes creux.
+- Parcours des voisins efficace.
+- Moins rapide pour tester l’existence d’une arête spécifique (recherche dans la liste).
+
+La plupart des bibliothèques (comme NetworkX en Python) utilisent cette structure.
+
+---
+
+## Classes particulières de graphes
+
+Voici une liste de classes de graphes souvent rencontrées :
+
+- **Graphe régulier** : tous les sommets ont le même degré.  
+  *Exemple : un cycle est $2$-régulier.*
+
+- **Graphe complet** $K_n$ : chaque paire de sommets distincts est reliée par une arête.  
+  Degré de chaque sommet : $n-1$, nombre d’arêtes : $\frac{n(n-1)}{2}$.
+
+- **Graphe cycle** $C_n$ : graphe connexe où chaque sommet est de degré $2$, formant un seul cycle.
+
+- **Arbre** : graphe connexe sans cycle.  
+  Propriété : $m = n - 1$.
+
+- **Graphe biparti** : l’ensemble des sommets peut être partitionné en deux sous-ensembles $X$ et $Y$ tels que toute arête relie un sommet de $X$ à un sommet de $Y$.  
+  *Exemple : les arbres, les cycles de longueur paire.*
+
+- **Graphe planaire** : peut être dessiné dans le plan sans que ses arêtes se croisent (sauf aux sommets).  
+  *Exemple : $K_4$ est planaire, $K_5$ ne l’est pas.*
+
+- **Graphe orienté acyclique (DAG)** : digraphe ne contenant aucun cycle orienté.  
+  Utilisé pour modéliser des dépendances, des flux.
+
+---
+
+## Lemmes fondamentaux
+
+### Lemme de la poignée de main (Handshaking)
+
+**Lemme 1.** Pour tout graphe non orienté $G = (V,E)$,
+
+$$ \sum_{v \in V} d(v) = 2m $$
+
+et donc cette somme est **paire**.
+
+**Preuve.** Chaque arête contribue pour $1$ au degré de chacune de ses deux extrémités. La somme des degrés compte donc chaque arête deux fois.
+
+---
+
+### Lemme du coup de pied (Footkicking)
+
+**Lemme 2.** Pour tout digraphe $G = (V,A)$,
+
+$$ \sum_{v \in V} d^-(v) = \sum_{v \in V} d^+(v) = m $$
+
+**Preuve.** Chaque arc contribue exactement $1$ à la somme des degrés entrants (pour sa cible) et $1$ à la somme des degrés sortants (pour sa source).
+
+---
+
+### Existence de deux sommets de même degré
+
+**Lemme 3.** Dans tout graphe non orienté simple à $n \geq 2$ sommets, il existe au moins deux sommets ayant le même degré.
+
+**Preuve** (par contradiction).  
+Les degrés possibles vont de $0$ à $n-1$. Il y a $n$ valeurs distinctes. Si tous les sommets avaient des degrés différents, chaque valeur de $\{0,1,\dots,n-1\}$ serait utilisée exactement une fois.  
+En particulier, un sommet serait de degré $0$ (isolé) et un autre de degré $n-1$ (connecté à tous les autres). Mais un sommet de degré $n-1$ est nécessairement adjacent au sommet isolé, ce qui est impossible.  
+Donc deux sommets au moins partagent le même degré.
+
+---
+
+### Les arbres sont bipartis
+
+**Lemme 4.** Tout arbre est un graphe biparti.
+
+**Preuve.** Soit $T = (V,E)$ un arbre. Choisissons un sommet arbitraire $r \in V$.  
+Définissons :
+
+- $V_1 = \{ u \in V \mid \text{dist}(r,u) \text{ est pair} \}$
+- $V_2 = \{ u \in V \mid \text{dist}(r,u) \text{ est impair} \}$
+
+où $\text{dist}(r,u)$ est la distance (unique) dans l’arbre.
+
+Soit $\{x,y\}$ une arête quelconque de $T$. Dans un arbre, le chemin de $r$ à $x$ et le chemin de $r$ à $y$ coïncident jusqu’à un certain nœud, puis divergent. Les distances de $r$ à $x$ et de $r$ à $y$ diffèrent exactement de $1$ (car ils sont reliés directement). Donc l’un des deux sommets est à distance paire, l’autre à distance impaire. Ainsi, chaque arête relie un sommet de $V_1$ à un sommet de $V_2$.  
+$T$ est donc biparti.
+
+**Illustration :** Coloration par niveaux depuis la racine $r$.
+
+```{.cetz}
+import cetz.graph
+
+draw(graph(
+  (r) -- (u),
+  (r) -- (v),
+  (u) -- (w),
+  (u) -- (x),
+  (v) -- (y)
+))
+// Légende : r est pair, u et v impairs, w,x,y pairs
+```
+
+*Figure 3 : Un arbre avec une racine $r$ (pair) ; les niveaux pairs/impairs forment une bipartition.*

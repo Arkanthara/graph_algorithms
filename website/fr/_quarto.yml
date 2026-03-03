@@ -5,6 +5,8 @@ project:
 
 website:
   # Language switching setup
+  page-footer:
+    left: "Copyright © 2026 University of Geneva"
 
   navbar:
     # background: primary
@@ -42,5 +44,7 @@ format:
   # docx:
   #   toc: true
 
-# filters:
-#   - diagram
+filters:
+  - diagram
+
+
